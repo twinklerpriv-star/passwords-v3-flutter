@@ -1,0 +1,45 @@
+name: Build iOS Simulator (Appetize.io)
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build_ios_simulator:
+    name: Build Flutter iOS Simulator (.zip)
+    runs-on: macos-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Flutter (stable)
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Install Dart & Flutter dependencies
+        run: flutter pub get
+
+      - name: Static analysis
+        run: flutter analyze
+
+      - name: Run unit, controller & widget tests
+        run: flutter test
+
+      - name: Build iOS Simulator app (no code signing required)
+        run: flutter build ios --simulator --debug
+
+      - name: Package Runner.app for Appetize.io
+        run: |
+          cd build/ios/iphonesimulator
+          zip -r "${GITHUB_WORKSPACE}/PasswordsV3-iOS-Simulator.zip" Runner.app
+
+      - name: Upload iOS Simulator Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: PasswordsV3-iOS-Simulator
+          path: PasswordsV3-iOS-Simulator.zip
+          retention-days: 14

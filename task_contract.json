@@ -1,0 +1,74 @@
+{
+  "task_id": "p50-passwords-v3-modular",
+  "change_class": "C2",
+  "repository": {
+    "name": "Google Antigravity Coding (Projekt 50 Passwords)",
+    "commit": "HEAD",
+    "language": "dart",
+    "test_command": "powershell -NoProfile -Command \"Set-Location 'projects\\50 Passwords'; C:\\dev\\flutter\\bin\\flutter.bat test\""
+  },
+  "allowed_files": [
+    "projects/50 Passwords/pubspec.yaml",
+    "projects/50 Passwords/android/app/src/main/kotlin/com/example/passwords_v3_app/MainActivity.kt",
+    "projects/50 Passwords/lib/main.dart",
+    "projects/50 Passwords/lib/models/vault_entry.dart",
+    "projects/50 Passwords/lib/services/vault_crypto_service.dart",
+    "projects/50 Passwords/lib/services/password_generator.dart",
+    "projects/50 Passwords/lib/services/vault_repository.dart",
+    "projects/50 Passwords/lib/controllers/vault_controller.dart",
+    "projects/50 Passwords/lib/widgets/password_strength_bar.dart",
+    "projects/50 Passwords/lib/widgets/change_master_dialog.dart",
+    "projects/50 Passwords/lib/widgets/backup_dialogs.dart",
+    "projects/50 Passwords/lib/screens/setup_screen.dart",
+    "projects/50 Passwords/lib/screens/unlock_screen.dart",
+    "projects/50 Passwords/lib/screens/vault_screen.dart",
+    "projects/50 Passwords/lib/screens/entry_editor_sheet.dart",
+    "projects/50 Passwords/errors/error_log.md",
+    "projects/50 Passwords/project_management/todo_list.md",
+    "project_management/todo_list.md"
+  ],
+  "forbidden_files": [
+    "projects/50 Passwords/test/vault_crypto_test.dart",
+    "projects/50 Passwords/test/vault_repository_test.dart",
+    "projects/50 Passwords/test/vault_controller_test.dart",
+    "projects/50 Passwords/test/widget_test.dart"
+  ],
+  "implementation_scope": [
+    "projects/50 Passwords/lib/main.dart",
+    "projects/50 Passwords/lib/models/vault_entry.dart",
+    "projects/50 Passwords/lib/services/vault_crypto_service.dart",
+    "projects/50 Passwords/lib/services/password_generator.dart",
+    "projects/50 Passwords/lib/services/vault_repository.dart",
+    "projects/50 Passwords/lib/controllers/vault_controller.dart",
+    "projects/50 Passwords/lib/widgets/password_strength_bar.dart",
+    "projects/50 Passwords/lib/widgets/change_master_dialog.dart",
+    "projects/50 Passwords/lib/widgets/backup_dialogs.dart",
+    "projects/50 Passwords/lib/screens/setup_screen.dart",
+    "projects/50 Passwords/lib/screens/unlock_screen.dart",
+    "projects/50 Passwords/lib/screens/vault_screen.dart",
+    "projects/50 Passwords/lib/screens/entry_editor_sheet.dart"
+  ],
+  "objective": "Clean-Room-Neuentwicklung eines modularen, gehaerteten Offline-First Passwort-Tresors (v3) mit VaultController (ChangeNotifier), duplikatfreier Widget-Architektur, Isolate-PBKDF2, Uint8List-RAM-Wiping, FLAG_SECURE, Cooldown, Re-Encryption, Backup und UI-Fehlerbehandlung.",
+  "acceptance_criteria": [
+    "Alle Unit-, Disk-, Controller- und Widget-Tests unter projects/50 Passwords/test/ bestehen mit Returncode 0.",
+    "flutter analyze meldet 0 Issues unter direkter Nutzung von material_ui.",
+    "Keine Screen-Datei uebersteigt 250 Zeilen und es gibt keine duplizierte Passwort-Staerke-UI.",
+    "I/O-Fehler beim Speichern werden im Controller abgefangen und im UI als Fehler gemeldet.",
+    "Release-Gate meldet exakt 0 offene Incidents."
+  ],
+  "constraints": [
+    "Keine Aenderung an .agents/**, config/**, Gate-Werkzeugen.",
+    "Installation von Paketen (cryptography, path_provider) erst nach expliziter User-Freigabe.",
+    "UTF-8 ohne BOM, atomares Schreiben der Tresor-Datei."
+  ],
+  "verification": {
+    "focused_tests": [
+      "powershell -NoProfile -Command \"Set-Location 'projects\\50 Passwords'; C:\\dev\\flutter\\bin\\flutter.bat test\""
+    ],
+    "regression_tests": [],
+    "static_checks": [
+      "powershell -NoProfile -Command \"Set-Location 'projects\\50 Passwords'; C:\\dev\\flutter\\bin\\flutter.bat analyze\""
+    ]
+  },
+  "tdd_phase": "planned"
+}

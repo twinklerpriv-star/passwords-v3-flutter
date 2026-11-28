@@ -1,0 +1,98 @@
+{
+  "project": "50 Passwords",
+  "tier": "LITE",
+  "total_modules": 3,
+  "vectors_per_module": 3,
+  "modules": [
+    {
+      "id": "STEP_01_CRYPTO_AND_REPOSITORY",
+      "title": "Isolate PBKDF2, Uint8List Key Wiping, IVaultRepository & Atomares Backup",
+      "audits": [
+        {
+          "vector": "MATHEMATICAL_SINGULARITY",
+          "risk": "Nonce-Wiederverwendung bei gecachtem Session-Key kompromittiert AES-256-GCM",
+          "symptom": "Verlust von Vertraulichkeit und Integrität bei zwei Schreibvorgängen",
+          "clamping_formula": "iterations = clamp(iterations, 100000, 600000); salt_len = 16; nonce_len = 12",
+          "mitigation": "encryptWithSessionKey erzeugt pro Aufruf zwingend eine frische 12-Byte Nonce via Random.secure()",
+          "verified": true
+        },
+        {
+          "vector": "HOST_RUNTIME_LIMITS",
+          "risk": "App-Absturz während Disk-Write zerstört die lokale Tresor-Datei",
+          "symptom": "Abgeschnittenes JSON macht Entschlüsselung unmöglich",
+          "clamping_formula": "atomic_retries = clamp(retries, 1, 3); write(vault.enc.tmp) -> flush -> rename(vault.enc.json)",
+          "mitigation": "Atomares Schreiben über temporäre Datei und Rename nach erfolgreichem Flush",
+          "verified": true
+        },
+        {
+          "vector": "SANDBOX_RESTRICTIONS",
+          "risk": "Import eines manipulierten oder unverschlüsselten Backup-Strings überschreibt den lokalen Tresor",
+          "symptom": "Datenverlust oder FormatException-Crash",
+          "clamping_formula": "payload_version = clamp(version, 1, 3); validate_and_decrypt_before_write = true",
+          "mitigation": "Backup wird zuerst komplett geparst, mit Backup-Passwort entschlüsselt und validiert, bevor lokal geschrieben wird",
+          "verified": true
+        }
+      ]
+    },
+    {
+      "id": "STEP_02_CONTROLLER_AND_STATE",
+      "title": "Zentraler VaultController (ChangeNotifier), Error-Handling & Lifecycle",
+      "audits": [
+        {
+          "vector": "CASCADE_DYNAMICS",
+          "risk": "notifyListeners() oder setState() nach dispose() löst Framework-Assertion aus",
+          "symptom": "Exception '_ElementLifecycle.defunct' beim Schließen oder im Widget-Test",
+          "clamping_formula": "post_dispose_notify = clamp(0, 0, 0); dispose -> _wipeSessionOnly()",
+          "mitigation": "VaultController.dispose() löscht ausschließlich _sessionKey.wipe() und _entries ohne notifyListeners()",
+          "verified": true
+        },
+        {
+          "vector": "HOST_RUNTIME_LIMITS",
+          "risk": "Speicher- oder I/O-Fehler (z. B. Disk voll) bei saveEntries bleiben unbehandelt",
+          "symptom": "UI zeigt Eintrag an, der nie auf Disk gespeichert wurde",
+          "clamping_formula": "error_propagation = clamp(1, 1, 1); rollback_state_on_io_error = true",
+          "mitigation": "saveEntry/deleteEntry/changeMasterPassword fangen Exceptions ab, belassen _entries unverändert und liefern eine klare Fehlermeldung für UI-Snackbars",
+          "verified": true
+        },
+        {
+          "vector": "MATHEMATICAL_SINGULARITY",
+          "risk": "Fehlender oder bereits gewipter Session-Key führt zu NullPointer/State-Crash beim Speichern",
+          "symptom": "Unbehandelte SessionKeyWipedException im UI",
+          "clamping_formula": "active_key_guard = clamp(isWiped ? 0 : 1, 0, 1)",
+          "mitigation": "Controller prüft vor jeder Schreiboperation auf gültigen Session-Key und sperrt bei Verletzung sauber zurück auf locked",
+          "verified": true
+        }
+      ]
+    },
+    {
+      "id": "STEP_03_MODULAR_UI_AND_HARDENING",
+      "title": "Modulare Widgets (lib/widgets/), FLAG_SECURE, Cooldown & Clipboard-Clear",
+      "audits": [
+        {
+          "vector": "SANDBOX_RESTRICTIONS",
+          "risk": "Android erstellt ungeschützte Screenshots oder App-Switcher-Vorschauen",
+          "symptom": "Passwörter im Hintergrund-Snapshot sichtbar",
+          "clamping_formula": "flag_secure = clamp(1, 1, 1); WindowManager.LayoutParams.FLAG_SECURE",
+          "mitigation": "FLAG_SECURE in MainActivity.kt aktiviert und via adb dumpsys verifiziert",
+          "verified": true
+        },
+        {
+          "vector": "HUMAN_ERGONOMICS",
+          "risk": "Unbegrenztes Passwort-Raten oder vergessene Passwörter in der Zwischenablage",
+          "symptom": "Brute-Force-Anfälligkeit oder Clipboard-Leak an andere Apps",
+          "clamping_formula": "cooldown_sec = clamp((attempts - 2) * 5, 0, 30); clipboard_ttl_sec = clamp(30, 10, 120)",
+          "mitigation": "Progressiver Cooldown ab 3. Fehlversuch in UnlockScreen + 30s Clipboard-Auto-Clear mit Inhalt-Abgleich",
+          "verified": true
+        },
+        {
+          "vector": "CASCADE_DYNAMICS",
+          "risk": "TextEditingController wird nach showDialog() vor Ende der Fade-Out-Animation entsorgt",
+          "symptom": "Assertion 'A TextEditingController was used after being disposed'",
+          "clamping_formula": "dialog_controller_owner = clamp(1, 1, 1); StatefulWidget per Dialog in lib/widgets/",
+          "mitigation": "Jeder Dialog mit TextEditingController ist ein eigenes StatefulWidget in lib/widgets/, das seine Controller erst im eigenen dispose() freigibt",
+          "verified": true
+        }
+      ]
+    }
+  ]
+}
